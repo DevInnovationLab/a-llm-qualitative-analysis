@@ -1,10 +1,6 @@
 /*******************************************************************************
   LLM_OPEN_ANSWERS.do  |  LAYS HFC - Claude analysis of open answers
 --------------------------------------------------------------------------------
-  Example: driving qual from Stata, as used in the LAYS Colombia project.
-  Lives in examples/stata-colombia/ of a-llm-qualitative-analysis. Set the two
-  paths in the Paths block below before running.
-
   Standalone: NOT called by any MASTER.do. Run it on its own, after the
   Fundamental and Fundamental Avanzada MASTERs have produced today's
   de-identified, corrected data (02_data/01_raw on Box).
@@ -67,7 +63,7 @@
     Validate against human coders (qual validate) before using the results.
 
   Requirements
-    qual installed in ${qualdir}/.venv (uv sync, or python3 -m venv .venv &&
+    qual installed in ${qualdir}/.venv (python3 -m venv .venv &&
     .venv/bin/pip install -e .), and ANTHROPIC_API_KEY in ${qualdir}/.env.
 *******************************************************************************/
 
@@ -81,21 +77,20 @@
 	local adopt_draft 1   // 1 = no codebook.yaml -> adopt Claude's draft (first pass)
 	local batch       0   // 1 = Batch API for coding (half price, slower)
 
-* ---- Paths (set these two) ----------------------------------------------------
-*   qualdir  your clone of a-llm-qualitative-analysis (this file is in its
-*            examples/stata-colombia/ folder)
-*   boxhfc   the HFCs folder on secure storage (Box): where the input data is
-*            and where the outputs go. Never inside a git repository.
+* ---- Paths --------------------------------------------------------------------
 
-	global qualdir ""
-	global boxhfc  ""
-
-	if `"${qualdir}"' == "" | `"${boxhfc}"' == "" {
-		di as error "Set qualdir and boxhfc in the Paths block of this do-file first."
-		exit 198
+	if "`c(username)'" == "tomasbuitrago" {
+		global github  "/Users/tomasbuitrago/Documents/GitHub/i-ed-LAYS-Colombia"
+		global qualdir "/Users/tomasbuitrago/Documents/GitHub/a-llm-qualitative-analysis"
+		global boxhfc  "/Users/tomasbuitrago/Library/CloudStorage/Box-Box/i-edu-LAYS-Colombia/HFCs"
+	}
+	else if "`c(username)'" == "dtorresleon" {
+		global github  ""   // set: your clone of i-ed-LAYS-Colombia
+		global qualdir ""   // set: your clone of a-llm-qualitative-analysis
+		global boxhfc  "/Users/dtorresleon/Library/CloudStorage/Box-Box/DIL Data Backup/i-edu-LAYS_backup/HFCs"
 	}
 
-	global code_llm "${qualdir}/examples/stata-colombia"
+	global code_llm "${github}/code/HFCs/LLM Open Answers"
 	global qual     "${qualdir}/.venv/bin/qual"
 	global qualpy   "${qualdir}/.venv/bin/python"
 	global llmdir   "${boxhfc}/LLM Open Answers"

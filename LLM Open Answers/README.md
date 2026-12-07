@@ -1,20 +1,12 @@
-# Example: running `qual` from Stata (LAYS Colombia)
+# LLM Open Answers
 
-This folder shows how to drive `qual` from a Stata do-file. It comes from the LAYS
-Colombia project, which uses it for Claude-assisted coding of the open-text fields in
-the LAYS Foundational and Advanced booklets. The do-file:
+Claude-assisted coding of the open-text fields in the LAYS Foundational and Advanced
+booklets. The do-file prepares the data in Stata, runs DIL's
+[`a-llm-qualitative-analysis`](https://github.com/DevInnovationLab/a-llm-qualitative-analysis)
+tool (`qual`) on it, and builds an HTML report that links each code back to the
+student IDs, locally.
 
-1. prepares the data in Stata and writes the `qual` projects (config, anonymous
-   transcripts, metadata);
-2. runs `qual ingest`, `draft-codebook`, `code` and `report`;
-3. builds an HTML report that links each code back to the student IDs, locally.
-
-The pattern carries over to other Stata projects: anonymize in Stata, keep a
-crosswalk on secure storage, call `qual` through `shell`, and join the IDs back
-afterwards. The data-specific parts (variable names, file names, item lists) are
-LAYS's and need to be changed for another survey.
-
-In LAYS this pipeline is **standalone**: no `MASTER.do` calls it. Run it after the Fundamental
+This pipeline is **standalone**: no `MASTER.do` calls it. Run it after the Fundamental
 and Fundamental Avanzada HFC `MASTER.do` files have produced the day's de-identified,
 corrected data.
 
@@ -55,25 +47,29 @@ and `config_respuestas.yml`.
 
 ## Setup (once per computer)
 
-1. **Install `qual`.** Create the virtual environment inside your clone of this repo.
-   The do-file calls `<qual clone>/.venv/bin/qual` and `<qual clone>/.venv/bin/python`.
+1. **Install `qual`.** Clone
+   [`a-llm-qualitative-analysis`](https://github.com/DevInnovationLab/a-llm-qualitative-analysis)
+   and create its virtual environment inside the clone. The do-file calls
+   `<qual clone>/.venv/bin/qual` and `<qual clone>/.venv/bin/python`.
 
    ```bash
    cd a-llm-qualitative-analysis
    uv sync          # or: python3 -m venv .venv && .venv/bin/pip install -e .
    ```
 
-2. **Add the API key.** Copy `.env.example` to `.env` in the clone and set
-   `ANTHROPIC_API_KEY`. That `.env` is git-ignored. Never put the key in the do-file.
-   No Voyage key is needed, because the embedding pre-filter is off in both configs.
+2. **Add the API key.** Copy `.env.example` to `.env` in the `qual` clone and set
+   `ANTHROPIC_API_KEY`. That `.env` is git-ignored. Never put the key in this repo or in
+   the do-file. No Voyage key is needed, because the embedding pre-filter is off in
+   both configs.
 
-3. **Set your paths.** In the `Paths` block of `LLM_OPEN_ANSWERS.do`, set two globals.
-   The do-file stops with a message if either is empty.
+3. **Set your paths.** In the `Paths` block of `LLM_OPEN_ANSWERS.do`, add an
+   `` if "`c(username)'" == "<you>" `` block that sets three globals:
 
    | Global | Points to |
    |---|---|
+   | `github` | Your clone of this repo |
    | `qualdir` | Your clone of `a-llm-qualitative-analysis` |
-   | `boxhfc` | The `HFCs` folder on secure storage (Box), outside any git repository |
+   | `boxhfc` | The `HFCs` folder on Box |
 
 4. **Software.** You need Stata 19 (the do-file sets `version 19`). Python runs from
    `qual`'s own environment, which already has `pandas` and `dilqual`.
@@ -148,9 +144,9 @@ The two HTML reports differ as follows:
   enumerator and names. `build_report_ids.py` joins the IDs back from the crosswalks
   locally.
 - **Where outputs live:** crosswalks and `quote_report_ids.html` contain student IDs, so
-  they stay on Box. This repository is public. Its `.gitignore` ignores `outputs/`
-  folders and `projects/*`, but not `.dta`, `.csv` or `.html` files elsewhere. Keep
-  `boxhfc` outside the repository and never copy outputs into it.
+  they stay on Box. The repo's `.gitignore` blocks `.dta` files, but it lets `.html`
+  files through (and `.csv` files under any `output/` folder). A report copied into the
+  repo would therefore be committed, so never copy outputs into the repo.
 - **Stable ids:** anonymous ids in `comentarios` are assigned in a random order with a
   fixed seed (`20261124`), so the same data always gets the same ids.
 
