@@ -1,0 +1,46 @@
+# Config for the dilqual project "comentarios" (copied to <project>/config.yaml by
+# LLM_OPEN_ANSWERS.do). No data in this file.
+name: "LAYS Fundamental - comentarios finales del encuestador"
+description: "Free comments (observaciones_encuesta) typed by enumerators at the end of each LAYS Foundational oral test."
+
+context: >
+  LAYS 2026 pilot (DIL / IQuartil) in public schools in Colombia. Trained enumerators
+  give a one-to-one oral foundational numeracy test to children in grades 1-5 (counting,
+  number recognition, writing numbers in words, place value - units, tens, hundreds -,
+  addition and subtraction word problems, patterns, double and half). At the end of each
+  test the enumerator types a free comment about the child or the session. Each segment
+  is ONE comment about ONE child; the speaker label is an anonymous id. Comments that
+  only said "no observations / no news" were removed before this analysis. The
+  transcript id is the child's grade (grado_1 ... grado_5).
+
+research_questions:
+  - What difficulties with the test content do enumerators report (place value, writing large numbers or numbers in words, addition and subtraction, patterns, double and half)?
+  - What child-level conditions do enumerators report that could affect the validity of the score (attention, anxiety or nervousness, hurry, diagnosed disability or learning, speech or reading problems)?
+  - How do children respond to the items (answering fast or guessing, pointing instead of answering, counting with fingers or sticks, saying they do not know)?
+  - What implementation or protocol issues are reported (random selection not done, test split across days, time pressure, teacher strike, extra or replacement tests)?
+  - Which comments are positive about the child's performance or behaviour?
+
+transcript_language: es
+transcripts_dir: transcripts
+metadata_file: transcripts/metadata.csv
+codebook_file: codebook.yaml
+outputs_dir: outputs
+
+segmentation:
+  unit: turn        # one comment = one segment
+  max_chars: 6000
+
+tabular:
+  speaker_column: speaker
+  text_column: text
+  transcript_column: grado
+
+models:
+  coding_model: claude-opus-5-5
+  coding_effort: medium
+  drafting_model: claude-opus-5-5
+  drafting_effort: high
+  embedding_model: voyage-4
+
+prefilter:
+  enabled: false    # small codebook, no Voyage key: Claude evaluates every code
