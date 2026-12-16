@@ -1,0 +1,51 @@
+# Config for the dilqual project "respuestas" (copied to <project>/config.yaml by
+# LLM_OPEN_ANSWERS.do). No data in this file. Changing this file makes the
+# do-file archive the old codebook and codes and start again.
+name: "LAYS Fundamental y Avanzada - respuestas abiertas de números"
+description: "Distinct answers to the open number items of the Foundational and Advanced booklets that differ from the correct answer."
+
+context: >
+  LAYS 2026 pilot (DIL / IQuartil) in public schools in Colombia. Two kinds of open
+  number items. (1) Foundational booklet (grades 1-5, items 1-4 of booklet versions
+  v1-v5): the child READS a number aloud (for example 76) and the enumerator writes
+  in words exactly what the child said; if the child says "siete seis" for 76 the
+  enumerator records "siete seis". Spelling in these answers is the enumerator's, not
+  the child's. (2) Advanced booklet (grades 3-5, items q1_v1, q2_v1, q1_v2, q1_v5):
+  the child WRITES the number in words on paper (for example 55 -> "cincuenta y
+  cinco"); digitizers typed the answers as written, so spelling there is the child's.
+  Each segment is ONE distinct answer to one item (compared after lower-casing and
+  removing accents) that differs from the correct answer. The segment gives the
+  question, the number shown, the correct answer in words (from the answer key), the
+  answer given, and how many children gave it. The speaker label is an anonymous id;
+  the transcript id is the booklet (fundamental or avanzada).
+
+research_questions:
+  - Is the answer the right number with only a spelling or formatting difference (s/c/z, b/v, missing or extra h, words joined or split such as "cuarentaiocho" or "veinte y nueve", missing accents)? In the Foundational booklet these are transcription differences by the enumerator.
+  - Is it a different number, and of what kind (one digit wrong, digits reversed such as 67 for 76, digits read one by one such as "siete seis", tens or hundreds wrong, place-value error such as "ochenta y tres seis" for 836)?
+  - Did the child give digits instead of words, a partial answer, an unrelated word, a self-correction (two answers), or a non-answer?
+  - Which answers should a scorer accept as correct (same number), and which should be scored wrong?
+
+transcript_language: es
+transcripts_dir: transcripts
+metadata_file: transcripts/metadata.csv
+codebook_file: codebook.yaml
+outputs_dir: outputs
+
+segmentation:
+  unit: turn        # one distinct answer = one segment
+  max_chars: 6000
+
+tabular:
+  speaker_column: speaker
+  text_column: text
+  transcript_column: instrumento
+
+models:
+  coding_model: claude-opus-5-5
+  coding_effort: low        # short, well-defined classification; raise if validation shows errors
+  drafting_model: claude-opus-5-5
+  drafting_effort: high
+  embedding_model: voyage-4
+
+prefilter:
+  enabled: false
