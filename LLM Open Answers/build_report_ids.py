@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+
 from dilqual.config import Project
 from dilqual.results import load_results
 
@@ -64,7 +65,9 @@ def highlight(text: str, quote: str) -> str:
 def load(project_dir: Path):
     project = Project(project_dir)
     res = load_results(project)
-    seg = res.segments[["segment_id", "speakers", "text"]].rename(columns={"speakers": "speaker"})
+    seg = res.segments[["segment_id", "speakers", "text"]].rename(
+        columns={"speakers": "speaker"}
+    )
     codes = {c.id: c for c in res.codebook.codes}
     # Codes applied to each coded segment.
     applied = {}
@@ -96,9 +99,13 @@ def header(project, res, applied, note: str) -> list[str]:
 
 
 def code_nav(res) -> str:
-    return "<nav>" + "".join(
-        f"<a href='#{esc(c.id)}'>{esc(c.name)}</a>" for c in res.codebook.codes
-    ) + "</nav>"
+    return (
+        "<nav>"
+        + "".join(
+            f"<a href='#{esc(c.id)}'>{esc(c.name)}</a>" for c in res.codebook.codes
+        )
+        + "</nav>"
+    )
 
 
 def comentarios(project_dir: Path, crosswalk: Path) -> Path:
@@ -106,7 +113,9 @@ def comentarios(project_dir: Path, crosswalk: Path) -> Path:
     cw = pd.read_csv(crosswalk, dtype=str).fillna("")
     ev = ev.merge(cw, on="speaker", how="left")
     parts = header(
-        project, res, applied,
+        project,
+        res,
+        applied,
         "Question: end-of-test comment typed by the enumerator (observaciones_encuesta, "
         "Foundational booklet). One row per comment; the highlighted part is the evidence "
         "Claude used for the code.",
@@ -164,7 +173,9 @@ def respuestas(project_dir: Path, crosswalk: Path, answer_key: Path) -> Path:
     per["codes"] = per["segment_id"].map(lambda s: applied.get(s))
 
     parts = header(
-        project, res, applied,
+        project,
+        res,
+        applied,
         "Foundational items 1-4: the child reads the number aloud and the enumerator writes "
         "what the child said, in words (so spelling there is the enumerator's). Advanced "
         "items: the child writes the number in words. 'Correct answer' is the number in "
@@ -173,11 +184,15 @@ def respuestas(project_dir: Path, crosswalk: Path, answer_key: Path) -> Path:
     )
 
     # Answer key and accuracy per question.
-    parts.append("<section id='key'><h2>Answer key by question</h2><table><tr>"
-                 "<th>Booklet</th><th>Item</th><th>Question</th><th>Correct answer</th>"
-                 "<th>Children answering</th><th>Exactly correct</th><th>Other answers (distinct)</th></tr>")
+    parts.append(
+        "<section id='key'><h2>Answer key by question</h2><table><tr>"
+        "<th>Booklet</th><th>Item</th><th>Question</th><th>Correct answer</th>"
+        "<th>Children answering</th><th>Exactly correct</th><th>Other answers (distinct)</th></tr>"
+    )
     for _, k in key.sort_values(["instrumento", "version", "item"]).iterrows():
-        n_other = int((per["item"].eq(k["item"]) & per["instrumento"].eq(k["instrumento"])).sum())
+        n_other = int(
+            (per["item"].eq(k["item"]) & per["instrumento"].eq(k["instrumento"])).sum()
+        )
         pct = 100 * k["n_correct"] / k["n_item"] if k["n_item"] else 0
         parts.append(
             f"<tr><td>{esc(k['instrumento'])}</td><td>{esc(k['item'])}</td><td>{esc(k['question'])}</td>"
@@ -201,8 +216,12 @@ def respuestas(project_dir: Path, crosswalk: Path, answer_key: Path) -> Path:
             if r["codes"] is None:
                 tags = "<span class='muted'>not coded yet</span>"
             else:
-                tags = "".join(f"<span class='tag'>{esc(c.name)}</span>" for c in r["codes"]) or \
-                    "<span class='muted'>no code</span>"
+                tags = (
+                    "".join(
+                        f"<span class='tag'>{esc(c.name)}</span>" for c in r["codes"]
+                    )
+                    or "<span class='muted'>no code</span>"
+                )
             parts.append(
                 f"<tr><td>{esc(r['answer'])}</td><td class='bad'>No</td><td>{r['n']}</td>"
                 f"<td>{tags}</td><td>{ids_cell(r['ids'])}</td></tr>"
@@ -213,7 +232,9 @@ def respuestas(project_dir: Path, crosswalk: Path, answer_key: Path) -> Path:
     # View 2: by code.
     ev = ev.merge(per.drop(columns=["segment_id"]), on="speaker", how="left")
     for code in res.codebook.codes:
-        q = ev[ev["code_id"] == code.id].sort_values(["instrumento", "item", "n"], ascending=[True, True, False])
+        q = ev[ev["code_id"] == code.id].sort_values(
+            ["instrumento", "item", "n"], ascending=[True, True, False]
+        )
         parts.append(
             f"<section id='{esc(code.id)}'><h2>{esc(code.name)}</h2>"
             f"<p class='muted'>{len(q)} distinct answers, {int(q['n'].sum()) if len(q) else 0} children</p>"
