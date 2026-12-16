@@ -93,7 +93,7 @@ The switches at the top of the do-file:
 
 For each project the do-file runs these steps:
 
-```
+```text
 qual ingest -> qual draft-codebook (only if there is no codebook.yaml)
             -> qual code --dry-run -> qual code -> qual report
             -> build_report_ids.py
@@ -108,7 +108,7 @@ case the do-file prints a warning, and re-running it retries only the failed seg
 
 Everything below is written under `<Box>/HFCs/LLM Open Answers/`:
 
-```
+```text
 LLM Open Answers/
 ├── crosswalk_comentarios.dta / .csv   anonymous id -> key, student_id, grade
 ├── crosswalk_respuestas.dta / .csv    anonymous id -> key, student_id, item, answer
